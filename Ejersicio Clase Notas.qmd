@@ -1,0 +1,163 @@
+---
+title: "EJERSICIO INTER - INTRA VARIANZA"
+author: "Ricardo Cañón Cardenas"
+date: "2026-03-30"
+lang: es
+format:
+  html:
+    theme:
+      light: flatly
+      dark: darkly
+    toc: true
+    toc-float: true
+    code-fold: show
+    code-copy: true
+    code-tools: true
+    embed-resources: true
+execute:
+  warning: false
+---
+
+### INTRODUCCION 
+
+El objetivo es determinar si existen diferencias significativas entre las notas de los estudiantes de la Mañana, Tarde y Noche. Para ello, comparamos cuánto varían los grupos entre sí (**Inter**) frente a cuánto varían los alumnos dentro de su propio grupo (**Intra**).
+
+### 1) Preparacion de los datos 
+
+Primero, definimos los vectores en R. Dado que los grupos tienen diferentes tamaños, el uso de `NA` es correcto para representar los valores faltantes. Para el análisis, es fundamental limpiar estos valores.
+
+```{r}
+Mañana <- c(4.0,3.5,3.8,3.6,4.1)
+Tarde <- c(3.8,3.5,3.0,2.9,NA)
+Noche <- c(3.1,2.5,2.6,NA,NA)
+```
+
+### 2) Combinamos los datos en una matriz
+
+```{r}
+
+### para saber el tamaño sin contar los valores NA
+Notas <- matrix(c(Mañana, Tarde, Noche),
+                nrow = 5,
+                ncol = 3)
+
+row.names(Notas) <- c("PRIMERA",
+                      "SEGUNDA", 
+                      "TERCERA", 
+                      "CUARTA", 
+                      "QUINTA")
+
+colnames(Notas) <- c("Maána",
+                     "Tarde", 
+                     "Noche")
+
+Notas
+```
+
+### 3) Calculo de la INTER VARIANZA
+
+La **Inter-varianza** (o Variabilidad entre grupos) mide qué tan diferentes son los promedios de cada jornada entre sí. Si este valor es alto, indica que el horario (mañana, tarde o noche) influye significativamente en las notas.
+
+En estadística, esto se conoce como la **Suma de Cuadrados del Factor (**SSbetween​).
+
+```{r}
+
+# Organización y Medias 
+n1 <- sum(!is.na(Mañana))
+n2 <- sum(!is.na(Tarde))
+n3 <- sum(!is.na(Noche))
+
+Media_M <- mean(Mañana, na.rm = TRUE)
+Media_T <- mean(Tarde, na.rm = TRUE)
+Media_N <- mean(Noche, na.rm = TRUE)
+
+Var_M <- var(Mañana, na.rm = TRUE)
+Var_T <- var(Tarde, na.rm = TRUE)
+Var_N <- var(Noche, na.rm = TRUE)
+
+cat("n1 es:", n1, "\n")
+cat("n2 es:", n2, "\n")
+cat("n3 es:", n3, "\n")
+```
+
+```{r}
+
+### para saber la media de cada uno de los vectores sin tener en cuenta los valores NA
+
+Media_de_Mañana <- c(mean(Mañana, na.rm = TRUE))
+Media_de_Tarde <- c(mean(Tarde, na.rm = TRUE))
+Media_de_Noche <- c(mean(Noche, na.rm = TRUE))
+
+cat("La media de la mañana fue:", Media_de_Mañana, "\n")
+cat("La media de la tarde fue:", Media_de_Tarde, "\n")
+cat("La media de la noche fue:", Media_de_Noche, "\n")
+```
+
+```{r}
+
+# Cálculo de la INTRA-VARIANZA Variabilidad dentro de los grupos
+
+# Sumamos las variaciones internas de cada grupo
+
+SS_Intra <- (n1-1)*Var_M + (n2-1)*Var_T + (n3-1)*Var_N
+df_Intra <- (n1 + n2 + n3) - 3  # Grados de libertad internos
+Intra_Varianza <- SS_Intra / df_Intra
+
+Varianza_Mañana <- c(var(Mañana, na.rm = TRUE)) 
+Varianza_Tarde <- c(var(Tarde, na.rm = TRUE))
+Varianza_Noche <- c(var(Noche, na.rm = TRUE))
+
+cat("La varianza de la mañana fue:", Varianza_Mañana, "\n")
+cat("La vatianza de la tarde fue:", Varianza_Tarde, "\n")
+cat("La varianza de la noche fue:", Varianza_Noche, "\n")
+
+```
+
+```{r}
+
+### para saber la Varianza de las medias 
+
+Media_Global <- mean(c(Mañana, Tarde, Noche), na.rm = TRUE)
+
+SS_Inter <- n1*(Media_M - Media_Global)^2 + 
+            n2*(Media_T - Media_Global)^2 + 
+            n3*(Media_N - Media_Global)^2
+
+df_Inter <- 3 - 1  # Grados de libertad entre grupos (3 grupos - 1)
+Inter_Varianza <- SS_Inter / df_Inter
+```
+
+```{r}
+
+### para saber la media de las varianzas 
+
+Media_Poblacional <- c(mean(Notas, na.rm = TRUE))
+cat("La media poblacional es:", Media_Poblacional, "\n")
+```
+
+```{r}
+
+# Multiplicamos el tamaño de cada grupo por el cuadrado de su distancia a la media global
+
+Suma_de_Cuadrados_Entre <- n1*(Media_de_Mañana - Media_Poblacional)^2 + 
+  n2*(Media_de_Tarde - Media_Poblacional)^2 + 
+  n3*(Media_de_Noche - Media_Poblacional)^2
+
+Varianza_de_Medias <- c(Suma_de_Cuadrados_Entre / (3 - 1))
+
+cat("La media global es:", Media_Poblacional, "\n")
+cat("La varianza de las medias (MSB) es:", Varianza_de_Medias, "\n")
+```
+
+```{r}
+
+cat("RESULTADOS DEL ANÁLISIS DE VARIANZA:\n")
+cat("Media Global de los estudiantes:", Media_Global, "\n")
+cat("INTER-VARIANZA (Variación entre jornadas):", Inter_Varianza, "\n")
+cat("INTRA-VARIANZA (Variación dentro de grupos):", Intra_Varianza, "\n")
+cat("Relación F (Inter / Intra):", Inter_Varianza / Intra_Varianza, "\n")
+```
+
+### CONCLUCION 
+
+El análisis de varianza realizado permite concluir que existe una diferencia significativa en el rendimiento académico de los estudiantes según su jornada, dado que la **Inter-varianza (1.080)** es notablemente superior a la **Intra-varianza (0.111)**. Esta relación, reflejada en un estadístico **F de 9.65**, indica que la variabilidad entre los grupos es casi diez veces mayor que la dispersión interna de las notas, lo que sugiere que el horario de estudio (Mañana, Tarde o Noche) es un factor determinante en los resultados obtenidos; se observa una tendencia decreciente en los promedios a medida que avanza el día, pasando de un nivel superior en la mañana (xˉ=3.8) a un desempeño menor en la jornada nocturna (xˉ=2.73).

@@ -1,0 +1,317 @@
+---
+title: "Resolución de Ejercicios de dplyr con Gapminder Dataset"
+author: "Ricardo Cañón Cardenas"
+date: "2026-03-30"
+lang: es
+format:
+  html:
+    theme:
+      light: flatly
+      dark: darkly
+    toc: true
+    toc-float: true
+    code-fold: show
+    code-copy: true
+    code-tools: true
+    embed-resources: true
+execute:
+  warning: false
+---
+
+## Introduccion 
+
+El presente conjunto de ejercicios tiene como objetivo principal dominar las herramientas de manipulación de datos proporcionadas por el paquete **dplyr**, un componente fundamental del ecosistema **`tidyverse`** diseñado para trabajar con "datos ordenados" (*tidy data*) donde cada fila es una observación y cada columna una variable. A través de funciones clave como **`filter()`** para extraer filas específicas, **`select()`** para elegir variables de interés y **`mutate()`** para generar nuevos indicadores, se explora cómo transformar datos crudos en información estructurada de manera eficiente. El uso del operador **pipe (%\>%)** es central en esta práctica, ya que permite encadenar múltiples operaciones de forma legible, facilitando un flujo de trabajo lógico que simplifica la resolución de problemas complejos de análisis de datos
+
+cargamos la libreria para empezar
+
+```{r warning=FALSE}
+
+# Configuración inicial y carga de librerías
+knitr::opts_chunk$set(echo = TRUE, warning = FALSE, message = FALSE)
+library(dplyr)
+library(gapminder)
+```
+
+## **Ejercicios de Transformación de Datos**
+
+#### **1. Selección de columnas específicas**
+
+Selecciona únicamente las columnas de país, año y esperanza de vida.
+
+```{r}
+
+gapminder %>%
+  select(country, year, lifeExp)
+```
+
+Se utiliza la función **`select()`** para extraer variables específicas de un dataframe. En este caso, reducimos el conjunto de datos a las tres columnas solicitadas para facilitar su lectura.
+
+#### **2. Filtrado por año**
+
+Filtra el conjunto de datos para mostrar solo las observaciones del año 2007.
+
+```{r}
+
+gapminder %>% 
+  filter(year == 2007)
+
+```
+
+La función **`filter()`** extrae las filas que cumplen con una condición lógica definida. Aquí utilizamos el operador de comparación **`==`** para obtener solo los datos del año más reciente del datase
+
+#### **3. Filtrado por continente**
+
+Filtra los datos para mostrar solo los países que pertenecen a Asia.
+
+```{r}
+
+gapminder %>% 
+  filter(continent == "Asia")
+```
+
+Aplicamos nuevamente **`filter()`**, pero esta vez sobre una variable categórica para segmentar la información geográficamente.
+
+#### **4. Condición de esperanza de vida**
+
+Selecciona las filas donde la esperanza de vida sea superior a 70 años
+
+```{r}
+
+gapminder %>% 
+  filter(lifeExp > 70)
+```
+
+Utilizamos el operador lógico **`>`** para identificar países con indicadores de longevidad destacados
+
+#### **5. Ordenamiento ascendente **
+
+Ordena el dataset por esperanza de vida de menor a mayor.
+
+```{r}
+
+ gapminder %>% 
+  arrange(lifeExp)
+```
+
+La función **`arrange()`** reordena las filas de un dataframe en orden ascendente por defecto\
+
+#### **6. Ordenamiento descendente**
+
+Ordena el dataset por PIB per cápita de mayor a menor.
+
+```{r}
+
+gapminder %>% 
+  arrange(desc(gdpPercap))
+```
+
+Para invertir el orden, se utiliza la función auxiliar **`desc()`** dentro de **`arrange()`**, permitiendo ver primero los valores más altos
+
+#### **7. Creación de nuevas variables**
+
+#### Crea una nueva columna llamada **`pib_total`** multiplicando el PIB per cápita por la población.
+
+```{r}
+
+gapminder %>% 
+  mutate(pib_total = gdpPercap * pop)
+```
+
+La función **`mutate()`** se emplea para crear nuevas columnas a partir de operaciones entre variables existentes
+
+#### **8. Filtrado con múltiples condiciones**
+
+Filtra países con población mayor a 100 millones en el año 2007.\
+
+```{r}
+
+ gapminder %>% 
+  filter(year == 2007, pop > 100000000)
+```
+
+permite combinar múltiples criterios separados por comas, lo cual funciona como un operador lógico "Y" (&)
+
+**9. Combinación de operaciones**
+
+Selecciona países de Europa y muestra solo su nombre y PIB per cápita.
+
+```{r}
+
+gapminder %>% 
+  filter(continent == "Europe") %>% 
+  select(country, gdpPercap)
+```
+
+Mediante el uso de "pipes" (**`%>%`**), encadenamos operaciones: primero filtramos las filas y luego seleccionamos las columnas de interés
+
+#### **10. Resumen por grupos**
+
+Calcula la esperanza de vida promedio por cada continente.
+
+```{r}
+
+gapminder %>% 
+  group_by(continent) %>% 
+  summarise(promedio_vida = mean(lifeExp))
+```
+
+**`group_by()`** agrupa los datos por una variable y **`summarise()`** colapsa cada grupo en un solo valor de resumen, como el promedio (**`mean`**)
+
+#### **11. Resumen por múltiples grupos**
+
+Calcula el PIB per cápita promedio por continente y por año.
+
+```{r warning=FALSE}
+
+gapminder %>%
+  group_by(continent, year) %>%
+  summarise(avg_gdpPercap = mean(gdpPercap), .groups = "drop")
+```
+
+Al agrupar por dos variables, obtenemos una tabla de resumen que muestra la evolución económica de cada continente a través del tiempo, se utilizaron las funciones **`groups = "drop"`** ya que esta elimina todos los agrupamientos para que los datos queden como una tabla normal y **`mean(gdpPercap)`**, esta calcula correctamente el promedio que se busca para cada combinación de continente y año
+
+#### **12. Valores máximos**
+
+Encuentra la esperanza de vida máxima registrada para cada continente.
+
+```{r}
+
+gapminder %>% 
+  group_by(continent) %>% 
+  summarise(vida_maxima = max(lifeExp))
+
+```
+
+Usamos la función de resumen **`max()`** para identificar el valor más alto dentro de cada grupo
+
+#### **13. Conteo de unidades únicas**
+
+Cuenta cuántos países hay en cada continente.
+
+```{r}
+
+gapminder %>% 
+  group_by(continent) %>% 
+  summarise(conteo_paises = n_distinct(country))
+```
+
+La función **`n_distinct()`** cuenta cuántos valores únicos existen en una columna, evitando contar varias veces el mismo país por sus distintos años.
+
+#### **14. Sumatoria de población**
+
+Para cada continente, calcula la población total.
+
+```{r}
+
+gapminder %>% 
+  group_by(continent) %>% 
+  summarise(poblacion_total = sum(as.numeric(pop)))
+
+```
+
+Utilizamos **`sum()`** para agregar los valores de población. Nota: Se usa **`as.numeric()`** para prevenir errores de desbordamiento de enteros
+
+#### **15. Análisis regional temporal**
+
+Para las Américas, calcula la esperanza de vida promedio por año.
+
+```{r}
+
+ gapminder %>% 
+  filter(continent == "Americas") %>% 
+  group_by(year) %>% 
+  summarise(prom_vida_anual = mean(lifeExp))
+```
+
+Este pipeline filtra primero la región y luego analiza la tendencia temporal mediante la agrupación por año.
+
+#### **16. Selección de los casos superiores**
+
+Obtén los 10 países con el PIB per cápita más alto en 2007.
+
+```{r}
+
+gapminder %>% 
+  filter(year == 2007) %>% 
+  arrange(desc(gdpPercap)) %>% 
+  slice_head(n = 10)
+```
+
+Combinamos **`arrange()`** en orden descendente con **`slice_head()`** para extraer solo las primeras 10 posiciones de la lista ordenada
+
+#### **17. Máximos anuales**
+
+Identifica el país con la mayor esperanza de vida para cada año.
+
+```{r}
+
+gapminder %>% 
+  group_by(year) %>% 
+  slice_max(lifeExp, n = 1)
+```
+
+**`slice_max()`** es una función avanzada que selecciona automáticamente la fila con el valor máximo dentro de cada grupo definido (en este caso, por año)
+
+#### **18. Mediana económica**
+
+Calcula la mediana del PIB per cápita por continente
+
+```{r}
+
+gapminder %>% 
+  group_by(continent) %>% 
+  summarise(mediana_pib = median(gdpPercap))
+```
+
+La mediana es una medida de tendencia central útil para evitar que valores extremos distorsionen el promedio
+
+#### **19. Cambio histórico (Esperanza de Vida)**
+
+Calcula el cambio en la esperanza de vida entre 1952 y 2007 para cada país.
+
+```{r}
+
+gapminder %>% 
+  filter(year %in% c(1952, 2007)) %>% 
+  select(country, year, lifeExp) %>% 
+  tidyr::pivot_wider(names_from = year, values_from = lifeExp) %>% 
+  mutate(cambio_vida = `2007` - `1952`)
+```
+
+Para realizar cálculos entre filas, transformamos los años en columnas usando **`pivot_wider`**. Luego, restamos los valores para obtener el incremento neto en años de vida
+
+#### **20. Crecimiento económico top 5**
+
+Identifica los 5 países con el mayor incremento de PIB per cápita en toda su historia.
+
+```{r}
+
+gapminder %>% 
+  filter(year %in% c(1952, 2007)) %>% 
+  select(country, year, gdpPercap) %>% 
+  tidyr::pivot_wider(names_from = year, values_from = gdpPercap) %>% 
+  mutate(crecimiento_pib = `2007` - `1952`) %>% 
+  arrange(desc(crecimiento_pib)) %>% 
+  slice_head(n = 5)
+```
+
+Similar al anterior, calculamos la diferencia económica absoluta y ordenamos los resultados para obtener los 5 países más destacados.
+
+#### **Bonus Challenge**
+
+Crea un pipeline que filtre datos de 2007, agrupe por continente, calcule la esperanza de vida promedio y ordene los resultados de mayor a menor.
+
+```{r}
+
+gapminder %>% 
+  filter(year == 2007) %>% 
+  group_by(continent) %>% 
+  summarise(vida_promedio = mean(lifeExp)) %>% 
+  arrange(desc(vida_promedio))
+```
+
+Este flujo de trabajo demuestra el poder de **`dplyr`** para transformar datos crudos en información accionable en pocas líneas de código, permitiéndonos concluir rápidamente qué continentes tenían mejor salud pública en 2007
+
+## CONCLUCION
+
+En conclusión, la aplicación sistemática de las funciones de **`dplyr`** y la agrupación de casos mediante **`group_by()`** permiten realizar análisis estadísticos avanzados y comparaciones históricas con gran precisión. Al integrar funciones de resumen como **`summarise()`** junto con funciones vectorizadas, es posible colapsar grandes volúmenes de información para obtener métricas clave como promedios, medianas y conteos de valores únicos. Esta metodología no solo optimiza el procesamiento de datos al reducir la complejidad del código, sino que también garantiza una estructura reproducible y clara, habilidades esenciales para cualquier analista que busque extraer conocimientos valiosos a partir de conjuntos de datos dinámicos
